@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shanti Thagunna · Plasma Researcher & Data Scientist</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060a14;
+      --surface: #0d1524;
+      --surface2: #112038;
+      --plasma-cyan: #00e5ff;
+      --plasma-violet: #a855f7;
+      --plasma-hot: #ff6b35;
+      --plasma-glow: #00b4d8;
+      --text: #e8f4f8;
+      --text-dim: #7a9ab5;
+      --border: rgba(0,229,255,0.12);
+      --font-display: 'DM Serif Display', serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── PLASMA CANVAS BACKGROUND ── */
+    #plasma-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(6,10,20,0.75);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--plasma-cyan);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--plasma-cyan); }
+
+    /* ── SECTIONS ── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 8rem 3rem 4rem;
+      text-align: center;
+    }
+
+    .hero-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--plasma-cyan);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 9vw, 7.5rem);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s forwards;
+    }
+
+    .hero-name em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--plasma-cyan) 0%, var(--plasma-violet) 60%, var(--plasma-hot) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-mono);
+      font-size: clamp(0.75rem, 1.5vw, 0.95rem);
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+      margin-top: 1.5rem;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.7s forwards;
+    }
+
+    .hero-subtitle span {
+      color: var(--plasma-hot);
+      font-weight: 500;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.9s forwards;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.85rem 2rem;
+      border-radius: 2px;
+      text-decoration: none;
+      transition: all 0.25s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--plasma-cyan);
+      color: var(--bg);
+      font-weight: 500;
+    }
+    .btn-primary:hover {
+      background: #fff;
+      box-shadow: 0 0 30px rgba(0,229,255,0.5);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover {
+      color: var(--plasma-cyan);
+      border-color: var(--plasma-cyan);
+    }
+
+    /* scroll indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 1.3s forwards;
+    }
+    .scroll-hint span {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-dim);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--plasma-cyan), transparent);
+      animation: scrollPulse 2s 1.5s infinite;
+    }
+
+    /* ── ABOUT ── */
+    #about {
+      padding: 7rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--plasma-cyan);
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+
+    .about-text p {
+      color: var(--text-dim);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .about-text p strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .stat-card:hover {
+      border-color: var(--plasma-cyan);
+      transform: translateY(-3px);
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--plasma-cyan), var(--plasma-violet));
+    }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      line-height: 1;
+      color: var(--plasma-cyan);
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── RESEARCH ── */
+    #research {
+      padding: 7rem 3rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .research-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .research-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .research-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .research-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .research-card:hover {
+      border-color: rgba(168,85,247,0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .research-card-accent {
+      position: absolute;
+      top: 0; right: 0;
+      width: 80px; height: 80px;
+      background: radial-gradient(circle at top right, rgba(168,85,247,0.15), transparent 70%);
+    }
+
+    .research-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .research-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .research-card p {
+      font-size: 0.875rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    .research-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.7rem;
+      border-radius: 2px;
+      margin-top: 1.2rem;
+      background: rgba(0,229,255,0.08);
+      color: var(--plasma-cyan);
+      border: 1px solid rgba(0,229,255,0.2);
+    }
+
+    /* ── SKILLS ── */
+    #skills {
+      padding: 7rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .skills-layout {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 5rem;
+      align-items: start;
+      margin-top: 3rem;
+    }
+
+    .skill-category {
+      margin-bottom: 2.5rem;
+    }
+
+    .skill-cat-title {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--plasma-violet);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .skill-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+    }
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--plasma-violet);
+      background: rgba(168,85,247,0.08);
+    }
+
+    /* bar charts */
+    .bar-chart { display: flex; flex-direction: column; gap: 1rem; }
+
+    .bar-item { }
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+    }
+    .bar-name {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+    }
+    .bar-pct {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--plasma-cyan);
+    }
+    .bar-track {
+      height: 4px;
+      background: var(--surface2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--plasma-cyan), var(--plasma-violet));
+      transform-origin: left;
+      transform: scaleX(0);
+      transition: transform 1.2s cubic-bezier(0.16,1,0.3,1);
+    }
+    .bar-fill.animate { transform: scaleX(1); }
+
+    /* ── EXPERIENCE ── */
+    #experience {
+      padding: 7rem 3rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exp-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .timeline {
+      position: relative;
+      margin-top: 3rem;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--plasma-cyan), var(--plasma-violet), transparent);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 3rem;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: all 0.6s ease;
+    }
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -2.375rem;
+      top: 0.3rem;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--plasma-cyan);
+      box-shadow: 0 0 12px var(--plasma-cyan);
+    }
+
+    .timeline-period {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--plasma-cyan);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-role {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .timeline-org {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--plasma-violet);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+    }
+
+    .timeline-desc {
+      font-size: 0.875rem;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    .timeline-desc li {
+      margin-bottom: 0.4rem;
+      padding-left: 1rem;
+      position: relative;
+    }
+    .timeline-desc li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--plasma-cyan);
+      font-size: 0.75rem;
+    }
+
+    /* ── CONTACT ── */
+    #contact {
+      padding: 7rem 3rem;
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .contact-intro {
+      font-size: 0.95rem;
+      color: var(--text-dim);
+      line-height: 1.8;
+      margin-bottom: 3rem;
+    }
+
+    .contact-links {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-decoration: none;
+      padding: 0.8rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      transition: all 0.25s;
+    }
+    .contact-link:hover {
+      color: var(--plasma-cyan);
+      border-color: var(--plasma-cyan);
+      background: rgba(0,229,255,0.05);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer span {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 1; transform: scaleY(1); }
+      50% { opacity: 0.3; transform: scaleY(0.6); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { gap: 1.2rem; }
+
+      #about {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        padding: 5rem 1.5rem;
+      }
+
+      .skills-layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      #hero, #research, #skills, #experience, #contact {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+      }
+
+      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Plasma canvas background -->
+<canvas id="plasma-bg"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">S. Thagunna</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div>
+    <p class="hero-tag">// Plasma Physics · Data Science · Machine Learning</p>
+    <h1 class="hero-name">Shanti<br/><em>Thagunna</em></h1>
+    <p class="hero-subtitle">
+      Plasma Researcher &nbsp;·&nbsp; <span>Data Enthusiast</span> &nbsp;·&nbsp; Computational Scientist
+    </p>
+    <div class="hero-cta">
+      <a href="#research" class="btn btn-primary">View Research</a>
+      <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-text">
+    <p class="section-label">About Me</p>
+    <h2 class="section-title">Bridging plasma physics &amp; the power of data</h2>
+    <p>
+      I'm <strong>Shanti Thagunna</strong>, a plasma researcher with a passion for turning complex
+      experimental and simulation data into meaningful insights. My work sits at the intersection of
+      high-energy plasma science and modern data-driven methodologies.
+    </p>
+    <p>
+      I apply <strong>machine learning, statistical modeling, and data visualization</strong> to
+      accelerate discoveries in plasma diagnostics, fusion energy research, and beyond — making
+      high-dimensional physics data legible and actionable.
+    </p>
+    <p>
+      When I'm not chasing plasma instabilities, I'm building pipelines, crafting visualizations,
+      and finding patterns where others see noise.
+    </p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num">PhD</div>
+      <div class="stat-label">Plasma Physics</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">5+</div>
+      <div class="stat-label">Years Research</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">10+</div>
+      <div class="stat-label">Publications & Talks</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Datasets Explored</div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section id="research">
+  <div class="research-inner">
+    <div class="research-header">
+      <div>
+        <p class="section-label">Focus Areas</p>
+        <h2 class="section-title">Research Interests</h2>
+      </div>
+    </div>
+    <div class="research-grid">
+
+      <div class="research-card">
+        <div class="research-card-accent"></div>
+        <div class="research-icon">⚡</div>
+        <h3>Plasma Diagnostics</h3>
+        <p>Developing and applying advanced diagnostic techniques to characterize plasma properties — temperature, density, and instabilities — with high spatial and temporal resolution.</p>
+        <span class="research-tag">Experimental</span>
+      </div>
+
+      <div class="research-card">
+        <div class="research-card-accent"></div>
+        <div class="research-icon">🔥</div>
+        <h3>Fusion Energy Research</h3>
+        <p>Contributing to the understanding of magnetically confined fusion plasmas, studying MHD stability and transport phenomena critical to sustainable energy solutions.</p>
+        <span class="research-tag">Fusion · MHD</span>
+      </div>
+
+      <div class="research-card">
+        <div class="research-card-accent"></div>
+        <div class="research-icon">🧠</div>
+        <h3>ML for Physics</h3>
+        <p>Applying machine learning — neural networks, dimensionality reduction, anomaly detection — to large-scale plasma simulation and experimental datasets to uncover hidden dynamics.</p>
+        <span class="research-tag">ML · Deep Learning</span>
+      </div>
+
+      <div class="research-card">
+        <div class="research-card-accent"></div>
+        <div class="research-icon">📊</div>
+        <h3>Scientific Data Analysis</h3>
+        <p>Building robust, reproducible pipelines for processing terabyte-scale time-series data from plasma experiments, with a focus on uncertainty quantification and validation.</p>
+        <span class="research-tag">Data Engineering</span>
+      </div>
+
+      <div class="research-card">
+        <div class="research-card-accent"></div>
+        <div class="research-icon">🌊</div>
+        <h3>Plasma Instabilities</h3>
+        <p>Characterizing micro- and macro-scale instabilities that drive turbulent transport in plasma, coupling theory, simulation, and experimental validation.</p>
+        <span class="research-tag">Theory · Simulation</span>
+      </div>
+
+      <div class="research-card">
+        <div class="research-card-accent"></div>
+        <div class="research-icon">🔭</div>
+        <h3>Space Plasma Physics</h3>
+        <p>Exploring parallels between laboratory plasma phenomena and astrophysical and space plasma environments, leveraging data from spacecraft and ground observations.</p>
+        <span class="research-tag">Astrophysics · Space</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <p class="section-label">Toolbox</p>
+  <h2 class="section-title">Skills & Technologies</h2>
+
+  <div class="skills-layout">
+
+    <div>
+      <div class="skill-category">
+        <div class="skill-cat-title">// Physics</div>
+        <div class="skill-pills">
+          <span class="pill">Plasma Physics</span>
+          <span class="pill">MHD Theory</span>
+          <span class="pill">Spectroscopy</span>
+          <span class="pill">Diagnostics</span>
+          <span class="pill">Fusion Science</span>
+        </div>
+      </div>
+      <div class="skill-category">
+        <div class="skill-cat-title">// Programming</div>
+        <div class="skill-pills">
+          <span class="pill">Python</span>
+          <span class="pill">MATLAB</span>
+          <span class="pill">R</span>
+          <span class="pill">Fortran</span>
+          <span class="pill">C++</span>
+          <span class="pill">SQL</span>
+          <span class="pill">Bash</span>
+        </div>
+      </div>
+      <div class="skill-category">
+        <div class="skill-cat-title">// Tools</div>
+        <div class="skill-pills">
+          <span class="pill">TensorFlow</span>
+          <span class="pill">PyTorch</span>
+          <span class="pill">scikit-learn</span>
+          <span class="pill">Pandas</span>
+          <span class="pill">NumPy</span>
+          <span class="pill">Matplotlib</span>
+          <span class="pill">Jupyter</span>
+          <span class="pill">Git</span>
+          <span class="pill">HPC/Slurm</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="bar-chart" id="bar-chart">
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-name">Plasma Physics & Theory</span><span class="bar-pct">97%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="--w:0.97"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-name">Python / Scientific Computing</span><span class="bar-pct">93%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="--w:0.93"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-name">Machine Learning / Deep Learning</span><span class="bar-pct">85%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="--w:0.85"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-name">Data Analysis & Visualization</span><span class="bar-pct">91%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="--w:0.91"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-name">Plasma Diagnostics</span><span class="bar-pct">90%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="--w:0.90"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-name">HPC & Simulation</span><span class="bar-pct">82%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="--w:0.82"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-header"><span class="bar-name">Statistical Modeling</span><span class="bar-pct">88%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="--w:0.88"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="exp-inner">
+    <p class="section-label">Career</p>
+    <h2 class="section-title">Experience & Education</h2>
+
+    <div class="timeline">
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-period">2022 – Present</div>
+        <div class="timeline-role">Plasma Physics Researcher</div>
+        <div class="timeline-org">Research Institution / University</div>
+        <ul class="timeline-desc">
+          <li>Leading experimental plasma diagnostics research on magnetically confined plasmas.</li>
+          <li>Developing ML-based anomaly detection for real-time plasma instability identification.</li>
+          <li>Collaborating with international fusion energy teams on data-sharing frameworks.</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-period">2019 – 2022</div>
+        <div class="timeline-role">Graduate Research Assistant</div>
+        <div class="timeline-org">Ph.D. Program · Plasma Physics</div>
+        <ul class="timeline-desc">
+          <li>Conducted simulation and experimental work on plasma transport phenomena.</li>
+          <li>Built automated data pipelines processing >1 TB of time-series diagnostic data.</li>
+          <li>Published findings in peer-reviewed journals; presented at APS DPP conferences.</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-period">2017 – 2019</div>
+        <div class="timeline-role">Data Science Internship</div>
+        <div class="timeline-org">National Laboratory / Research Center</div>
+        <ul class="timeline-desc">
+          <li>Applied deep learning models to classify plasma emission spectroscopy signatures.</li>
+          <li>Reduced analysis time by 60% through automated feature extraction pipelines.</li>
+        </ul>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--plasma-violet);box-shadow:0 0 12px var(--plasma-violet)"></div>
+        <div class="timeline-period">2013 – 2017</div>
+        <div class="timeline-role">B.S. Physics (Honors)</div>
+        <div class="timeline-org">University · Summa Cum Laude</div>
+        <ul class="timeline-desc">
+          <li>Thesis on computational modeling of low-temperature plasma discharges.</li>
+          <li>Minor in Mathematics & Computer Science.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="section-label">Let's Connect</p>
+  <h2 class="section-title">Get In Touch</h2>
+  <p class="contact-intro">
+    Interested in plasma research, data-driven science, or potential collaborations?
+    I'm always open to conversations about fusion energy, scientific computing, and where
+    physics meets machine learning.
+  </p>
+  <div class="contact-links">
+    <a class="contact-link" href="https://www.linkedin.com/in/shanti-thagunna/" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+      LinkedIn
+    </a>
+    <a class="contact-link" href="https://github.com/" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+      GitHub
+    </a>
+    <a class="contact-link" href="mailto:shanti@example.com">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      Email
+    </a>
+    <a class="contact-link" href="#" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      CV / Resume
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 Shanti Thagunna</span>
+  <span>Plasma Researcher · Data Enthusiast</span>
+</footer>
+
+<!-- SCRIPTS -->
+<script>
+/* ── PLASMA CANVAS ANIMATION ── */
+(function() {
+  const canvas = document.getElementById('plasma-bg');
+  const ctx = canvas.getContext('2d');
+  let W, H, t = 0;
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function draw() {
+    t += 0.008;
+    ctx.clearRect(0, 0, W, H);
+
+    // drifting plasma blobs
+    const blobs = [
+      { x: 0.2 + 0.15 * Math.sin(t * 0.7), y: 0.3 + 0.1 * Math.cos(t * 0.5), r: 0.38, color: [0, 180, 255, 0.06] },
+      { x: 0.8 + 0.1 * Math.cos(t * 0.9), y: 0.7 + 0.12 * Math.sin(t * 0.6), r: 0.32, color: [168, 85, 247, 0.055] },
+      { x: 0.5 + 0.2 * Math.sin(t * 0.4), y: 0.5 + 0.15 * Math.cos(t * 0.8), r: 0.25, color: [255, 107, 53, 0.04] },
+      { x: 0.1 + 0.08 * Math.cos(t * 1.1), y: 0.8 + 0.08 * Math.sin(t * 0.7), r: 0.22, color: [0, 229, 255, 0.05] },
+    ];
+
+    blobs.forEach(b => {
+      const cx = b.x * W;
+      const cy = b.y * H;
+      const r = b.r * Math.min(W, H);
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, `rgba(${b.color[0]},${b.color[1]},${b.color[2]},${b.color[3]})`);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+    });
+
+    // subtle scan lines
+    for (let y = 0; y < H; y += 4) {
+      ctx.fillStyle = 'rgba(0,0,0,0.018)';
+      ctx.fillRect(0, y, W, 1);
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ── SKILL BAR ANIMATION on scroll ── */
+(function() {
+  const fills = document.querySelectorAll('.bar-fill');
+  fills.forEach(f => {
+    const w = parseFloat(f.style.getPropertyValue('--w'));
+    f.style.width = (w * 100) + '%';
+    f.style.transform = 'scaleX(0)';
+  });
+
+  const chart = document.getElementById('bar-chart');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        fills.forEach((f, i) => {
+          setTimeout(() => f.classList.add('animate'), i * 80);
+        });
+        obs.disconnect();
+      }
+    });
+  }, { threshold: 0.3 });
+  if (chart) obs.observe(chart);
+})();
+
+/* ── TIMELINE REVEAL on scroll ── */
+(function() {
+  const items = document.querySelectorAll('.timeline-item');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 120);
+      }
+    });
+  }, { threshold: 0.15 });
+  items.forEach(el => obs.observe(el));
+})();
+</script>
+
+</body>
+</html>
